@@ -5,46 +5,24 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import ru.kata.spring.boot_security.demo.model.User;
-import ru.kata.spring.boot_security.demo.model.Role;
-import ru.kata.spring.boot_security.demo.repository.RoleRepository;
+import ru.kata.spring.boot_security.demo.dto.RoleDto;
+import ru.kata.spring.boot_security.demo.dto.UserDto;
+import ru.kata.spring.boot_security.demo.dto.UserRequest;
+import ru.kata.spring.boot_security.demo.service.RoleService;
 import ru.kata.spring.boot_security.demo.service.UserService;
 import java.util.List;
-import java.util.Set;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
 public class UserRestController {
     private final UserService users;
-    private final RoleRepository roles;
-    public UserRestController(UserService users, RoleRepository roles) {
+
+    private final RoleService roles;
+
+    public UserRestController(UserService users, RoleService roles) {
         this.users = users;
         this.roles = roles;
-    }
-
-    public record RoleDto(Long id, String name) {
-        static RoleDto from(Role role) { return new RoleDto(role.getId(), role.getName()); }
-    }
-    public record UserDto(Long id, String name, String lastName, Integer age,
-                          String email, List<RoleDto> roles, String roleNames) {
-        static UserDto from(User user) {
-            return new UserDto(user.getId(), user.getName(), user.getLastName(),
-                    user.getAge(), user.getEmail(), user.getRoles().stream()
-                    .map(RoleDto::from).toList(), user.getRoleNames());
-        }
-    }
-    public record UserRequest(String name, String lastName, Integer age,
-                              String email, String password, Set<Long> roleIds) {
-        User toUser() {
-            if (name == null || name.isBlank() || lastName == null || lastName.isBlank()
-                    || email == null || !email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
-                    || age == null || age < 0 || age > 150) {
-                throw new IllegalArgumentException("Invalid user data");
-            }
-            User user = new User(name, lastName, email, password);
-            user.setAge(age);
-            return user;
-        }
     }
 
     private User requireUser(Long id) {
